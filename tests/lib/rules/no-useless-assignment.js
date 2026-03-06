@@ -646,6 +646,43 @@ ruleTester.run("no-useless-assignment", rule, {
 				},
 			},
 		},
+
+		// Generator function with finally block (issue #20583)
+		{
+			code: `
+				function* generator() {
+					let done = false;
+					try {
+						yield 1;
+						done = true;
+					} catch {
+						done = true;
+					} finally {
+						if (!done) {
+							console.log('done is false');
+						}
+					}
+				}
+			`,
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		// Generator function with variable used in finally
+		{
+			code: `
+				function* gen() {
+					let result = null;
+					try {
+						result = yield doSomething();
+					} catch (e) {
+						result = e.message;
+					} finally {
+						cleanup(result);
+					}
+				}
+			`,
+			languageOptions: { ecmaVersion: 2022 },
+		},
 	],
 	invalid: [
 		{
